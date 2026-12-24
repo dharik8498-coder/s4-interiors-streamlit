@@ -69,6 +69,23 @@ dialog button{flex-shrink:0}
 const $=s=>document.querySelector(s),menu=$('#menu'),nav=$('nav'),pics=[...document.querySelectorAll('figure img')],modal=$('dialog');
 function toggle(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'Close ×':'Menu ☰'}
 menu.onclick=()=>toggle(!nav.classList.contains('open'));nav.onclick=()=>toggle(false);
+// In a srcdoc iframe, a fragment URL can resolve against the embedding app.
+// Scroll this document directly without changing either document's URL.
+window.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const section = document.getElementById(link.getAttribute('href').slice(1));
+  if (!section) return;
+  toggle(false);
+  if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
+  section.focus({preventScroll:true});
+  section.scrollIntoView({
+    block:'start',
+    behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+  });
+}, true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
 let index=0;
 function show(n){index=(n+pics.length)%pics.length;$('#cover').src=pics[index].src;$('#count').textContent='0'+(index+1)+' / 03';$('#caption').textContent=pics[index].closest('figure').querySelector('figcaption').firstChild.data+' · Sample image'}
